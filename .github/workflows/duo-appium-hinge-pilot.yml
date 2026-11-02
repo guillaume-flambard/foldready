@@ -4,12 +4,6 @@ name: iPhone Duo Appium hinge pilot
 # Hinge sensor readback + app state/geometry observations are required.
 # A successful set-angle call alone is NEVER a passing result.
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/duo-appium-hinge-pilot.yml"
-      - "Scripts/probe_duo_hinge.py"
-      - "Scripts/validate_duo_hinge_evidence.py"
-      - "Tests/site/test_duo_hinge_evidence_gate.py"
   workflow_dispatch:
 
 concurrency:
