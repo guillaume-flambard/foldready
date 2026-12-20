@@ -1,0 +1,35 @@
+# Checks each Renovate pull request and, when the checks fail, lets Claude Code adapt the code;
+# the fix is pushed to the same branch only if the checks then pass. It never merges: the owner
+# reviews and merges.
+# Rules: https://github.com/memolabs-dev/.github/blob/main/docs/repair-renovate.md
+# Needs the secret CLAUDE_CODE_OAUTH_TOKEN and Renovate installed on this repository.
+name: Repair Renovate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+# One run per pull request and actor: a new push by Renovate cancels its run on the old commit.
+concurrency:
+  group: repair-renovate-${{ github.event.pull_request.number }}-${{ github.actor }}
+  cancel-in-progress: true
+
+jobs:
+  repair:
+    # Only Renovate's own pull requests. The shared workflow checks this again.
+    if: github.actor == 'renovate[bot]' && startsWith(github.head_ref, 'renovate/')
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    uses: memolabs-dev/.github/.github/workflows/repair-renovate.yml@da5a4f3d33fa1c65dfc1b89ebe95b2207189b079 # main
+    with:
+      # Installs the dependencies and runs the checks; exits non-zero on failure.
+      check: 'bash .github/renovate-check.sh'
+      runs-on: macos-15
+      node-version: '24'
+      python-version: ''
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
